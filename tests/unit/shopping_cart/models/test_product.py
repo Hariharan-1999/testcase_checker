@@ -1,0 +1,137 @@
+import pytest
+from shopping_cart.models.product import Product
+
+class TestProductModel:
+    def test_product_happy_path_minimal(self):
+        # Arrange
+        product_id = "P001"
+        name = "Widget"
+        price = 9.99
+
+        # Act
+        product = Product(product_id=product_id, name=name, price=price)
+
+        # Assert
+        assert product.product_id == product_id
+        assert product.name == name
+        assert product.price == price
+        assert product.category == "general"
+        assert product.description is None
+
+    def test_product_happy_path_all_fields(self):
+        # Arrange
+        product_id = "P002"
+        name = "Gadget"
+        price = 19.99
+        category = "electronics"
+        description = "A useful gadget."
+
+        # Act
+        product = Product(
+            product_id=product_id,
+            name=name,
+            price=price,
+            category=category,
+            description=description
+        )
+
+        # Assert
+        assert product.product_id == product_id
+        assert product.name == name
+        assert product.price == price
+        assert product.category == category
+        assert product.description == description
+
+    def test_product_zero_price_boundary(self):
+        # Arrange
+        product_id = "P003"
+        name = "Freebie"
+        price = 0.0
+
+        # Act
+        product = Product(product_id=product_id, name=name, price=price)
+
+        # Assert
+        assert product.price == 0.0
+
+    def test_product_negative_price_raises(self):
+        # Arrange
+        product_id = "P004"
+        name = "Faulty"
+        price = -1.0
+
+        # Act & Assert
+        with pytest.raises(ValueError) as excinfo:
+            Product(product_id=product_id, name=name, price=price)
+        assert "Price cannot be negative" in str(excinfo.value)
+
+    def test_product_empty_product_id_raises(self):
+        # Arrange
+        product_id = ""
+        name = "Nameless"
+        price = 5.0
+
+        # Act & Assert
+        with pytest.raises(ValueError) as excinfo:
+            Product(product_id=product_id, name=name, price=price)
+        assert "Product ID cannot be empty" in str(excinfo.value)
+
+    def test_product_empty_name_raises(self):
+        # Arrange
+        product_id = "P005"
+        name = ""
+        price = 5.0
+
+        # Act & Assert
+        with pytest.raises(ValueError) as excinfo:
+            Product(product_id=product_id, name=name, price=price)
+        assert "Product name cannot be empty" in str(excinfo.value)
+
+    def test_product_none_description(self):
+        # Arrange
+        product_id = "P006"
+        name = "NoDesc"
+        price = 2.5
+
+        # Act
+        product = Product(product_id=product_id, name=name, price=price, description=None)
+
+        # Assert
+        assert product.description is None
+
+    def test_product_default_category(self):
+        # Arrange
+        product_id = "P007"
+        name = "DefaultCat"
+        price = 3.0
+
+        # Act
+        product = Product(product_id=product_id, name=name, price=price)
+
+        # Assert
+        assert product.category == "general"
+
+    def test_product_custom_category(self):
+        # Arrange
+        product_id = "P008"
+        name = "CustomCat"
+        price = 4.0
+        category = "toys"
+
+        # Act
+        product = Product(product_id=product_id, name=name, price=price, category=category)
+
+        # Assert
+        assert product.category == category
+
+    def test_product_repr_and_eq(self):
+        # Arrange
+        product1 = Product(product_id="P009", name="ReprEq", price=1.0)
+        product2 = Product(product_id="P009", name="ReprEq", price=1.0)
+
+        # Act & Assert
+        assert product1 == product2
+        assert repr(product1).startswith("Product(")
+        assert "product_id='P009'" in repr(product1)
+        assert "name='ReprEq'" in repr(product1)
+        assert "price=1.0" in repr(product1)
